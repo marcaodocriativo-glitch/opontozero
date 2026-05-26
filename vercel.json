@@ -2,7 +2,7 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/", "destination": "/Ponto%20Zero.html" }
+    { "source": "/", "destination": "/Ponto Zero.html" }
   ],
   "headers": [
     {

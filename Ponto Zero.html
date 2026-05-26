@@ -15,6 +15,31 @@
 <body>
   <div id="root"></div>
 
+  <!-- Ambient background lines -->
+  <div class="ambient-lines" aria-hidden="true">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="al-fade" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#f5f3ef" stop-opacity="0"/>
+          <stop offset="0.5" stop-color="#f5f3ef" stop-opacity="0.18"/>
+          <stop offset="1" stop-color="#f5f3ef" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <g class="al-track">
+        <line x1="8" x2="8" y1="-20" y2="120" stroke="url(#al-fade)" stroke-width="0.06"/>
+        <line x1="22" x2="22" y1="-20" y2="120" stroke="url(#al-fade)" stroke-width="0.06"/>
+        <line x1="38" x2="38" y1="-20" y2="120" stroke="url(#al-fade)" stroke-width="0.06"/>
+        <line x1="54" x2="54" y1="-20" y2="120" stroke="url(#al-fade)" stroke-width="0.06"/>
+        <line x1="68" x2="68" y1="-20" y2="120" stroke="url(#al-fade)" stroke-width="0.06"/>
+        <line x1="82" x2="82" y1="-20" y2="120" stroke="url(#al-fade)" stroke-width="0.06"/>
+        <line x1="94" x2="94" y1="-20" y2="120" stroke="url(#al-fade)" stroke-width="0.06"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Bottom reveal blur (fog) -->
+  <div class="bottom-reveal" aria-hidden="true"></div>
+
   <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
@@ -25,5 +50,11 @@
   <script type="text/babel" src="sections-bot.jsx"></script>
   <script type="text/babel" src="app.jsx"></script>
   <script src="smooth.js" defer></script>
+
+  <!-- Motion stack: Lenis + GSAP + ScrollTrigger -->
+  <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="motion.js" defer></script>
 </body>
 </html>

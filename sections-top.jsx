@@ -166,7 +166,6 @@ const pains = [
 
 function Pain() {
   const headRef = useStaggerReveal(".stagger");
-  const listRef = useStaggerReveal(".stagger-item");
   return (
     <section className="section-pad pain" id="dor" data-screen-label="03 Dor">
       <div className="container">
@@ -181,19 +180,28 @@ function Pain() {
           </p>
         </div>
 
-        <div className="pain-list" ref={listRef}>
-          {pains.map((p) => (
-            <article className="pain-item stagger-item reveal" key={p.n}>
-              <div className="pain-num">
-                <strong>{p.n}</strong>
-                problema
+        <div className="pain-stack">
+          {pains.map((p, i) => (
+            <article className="pain-card" key={p.n} style={{"--idx": i}}>
+              <div className="pain-card-grid">
+                <aside className="pain-card-side">
+                  <div className="pain-num-row">
+                    <span className="pain-num-big">{p.n}</span>
+                    <span className="pain-num-total">/ 06</span>
+                  </div>
+                  <span className="pain-card-tag">{p.tag}</span>
+                </aside>
+                <div className="pain-card-main">
+                  <h3 className="pain-card-title">{p.title}</h3>
+                  <p className="pain-card-text">{p.text}</p>
+                  <div className="pain-card-insight">
+                    <svg viewBox="0 0 16 16" width="14" height="14" fill="none">
+                      <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                    {p.insight}
+                  </div>
+                </div>
               </div>
-              <div className="pain-tag">{p.tag}</div>
-              <div className="pain-content">
-                <h3 className="pain-title">{p.title}</h3>
-                <p className="pain-text">{p.text}</p>
-              </div>
-              <div className="pain-insight">{p.insight}</div>
             </article>
           ))}
         </div>

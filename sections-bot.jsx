@@ -99,7 +99,7 @@ function Objections() {
 function Guarantee() {
   const ref = useStaggerReveal(".stagger");
   return (
-    <section className="section-pad guarantee" data-screen-label="09 Garantia">
+    <section className="section-pad guarantee theme-light" data-screen-label="09 Garantia">
       <div className="container">
         <div className="guarantee-grid" ref={ref}>
           <div className="guarantee-seal stagger reveal">

@@ -11,7 +11,7 @@ function Solution() {
 
           <div className="solution-portrait reveal" ref={portraitRef}>
             <div className="portrait-frame">
-              <img src="assets/marcus-portrait.jpg" alt="Marcus Ribeiro" />
+              <img src={(window.__resources && window.__resources.marcusPortrait) || "assets/marcus-portrait.jpg"} alt="Marcus Ribeiro" />
               <div className="overlay" />
               <div className="label">
                 <span>Marcus Ribeiro</span>
@@ -64,23 +64,94 @@ function Solution() {
   );
 }
 
-// ---------- BENEFITS ----------
-const benefits = [
-  { n: "01", title: "Por que o cliente certo não está chegando", text: "E onde exatamente está o ruído no seu perfil." },
-  { n: "02", title: "O que o mercado pensa sobre você", text: "Antes mesmo da conversa de preço começar." },
-  { n: "03", title: "O que mudar no Instagram", text: "Pra parar de atrair curioso e começar a atrair comprador." },
-  { n: "04", title: "O que fazer essa semana", text: "E o que exige reconstrução mais profunda." },
-  { n: "05", title: "Sua bio reescrita por mim", text: "Linha por linha justificada. Pronta pra aplicar no mesmo dia." },
-  { n: "06", title: "Por onde começar depois", text: "Se decidir levar o projeto mais fundo." },
+// ---------- BENEFITS — horizontal scroll-driven carousel ----------
+const BenefitIcons = {
+  funnel: (
+    <svg viewBox="0 0 32 32" fill="none">
+      <path d="M3 5h26L19 17v10l-6-3.5V17L3 5z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round"/>
+    </svg>
+  ),
+  eye: (
+    <svg viewBox="0 0 32 32" fill="none">
+      <path d="M2.5 16C6.5 8.5 11 5.5 16 5.5s9.5 3 13.5 10.5c-4 7.5-8.5 10.5-13.5 10.5S6.5 23.5 2.5 16z" stroke="currentColor" strokeWidth="1.4"/>
+      <circle cx="16" cy="16" r="4.5" stroke="currentColor" strokeWidth="1.4"/>
+      <circle cx="16" cy="16" r="1.8" fill="currentColor"/>
+    </svg>
+  ),
+  phone: (
+    <svg viewBox="0 0 32 32" fill="none">
+      <rect x="8" y="3" width="16" height="26" rx="3" stroke="currentColor" strokeWidth="1.4"/>
+      <rect x="11" y="11" width="10" height="10" rx="2.5" stroke="currentColor" strokeWidth="1.4"/>
+      <circle cx="20" cy="8" r="0.9" fill="currentColor"/>
+      <circle cx="16" cy="25" r="1" fill="currentColor"/>
+    </svg>
+  ),
+  calendar: (
+    <svg viewBox="0 0 32 32" fill="none">
+      <rect x="4" y="6" width="24" height="22" rx="2.5" stroke="currentColor" strokeWidth="1.4"/>
+      <line x1="4" y1="12" x2="28" y2="12" stroke="currentColor" strokeWidth="1.4"/>
+      <line x1="10" y1="3" x2="10" y2="9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+      <line x1="22" y1="3" x2="22" y2="9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+      <path d="M11 19l3.5 3.5L21 16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+  ),
+  pen: (
+    <svg viewBox="0 0 32 32" fill="none">
+      <path d="M22 4l6 6L11 27l-7 2 2-7L22 4z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round"/>
+      <path d="M19 7l6 6" stroke="currentColor" strokeWidth="1.4"/>
+    </svg>
+  ),
+  compass: (
+    <svg viewBox="0 0 32 32" fill="none">
+      <circle cx="16" cy="16" r="12" stroke="currentColor" strokeWidth="1.4"/>
+      <path d="M20 12l-3 8-5 4 4-5 3-8 1 1z" fill="currentColor"/>
+      <circle cx="16" cy="16" r="1.6" fill="currentColor"/>
+    </svg>
+  ),
+};
+
+const benefitsWithIcons = [
+  { icon: BenefitIcons.funnel, title: "Por que o cliente certo não está chegando", text: "E onde exatamente está o ruído no seu perfil." },
+  { icon: BenefitIcons.eye, title: "O que o mercado pensa sobre você", text: "Antes mesmo da conversa de preço começar." },
+  { icon: BenefitIcons.phone, title: "O que mudar no Instagram", text: "Pra parar de atrair curioso e começar a atrair comprador." },
+  { icon: BenefitIcons.calendar, title: "O que fazer essa semana", text: "E o que exige reconstrução mais profunda." },
+  { icon: BenefitIcons.pen, title: "Sua bio reescrita por mim", text: "Linha por linha justificada. Pronta pra aplicar no mesmo dia." },
+  { icon: BenefitIcons.compass, title: "Por onde começar depois", text: "Se decidir levar o projeto mais fundo." },
 ];
 
 function Benefits() {
+  const wrapperRef = useRef(null);
+  const trackRef = useRef(null);
+  const progressRef = useRef(null);
   const headRef = useStaggerReveal(".stagger");
-  const gridRef = useStaggerReveal(".stagger-item");
+
+  useEffect(() => {
+    const update = () => {
+      const wrapper = wrapperRef.current;
+      const track = trackRef.current;
+      if (!wrapper || !track) return;
+      const rect = wrapper.getBoundingClientRect();
+      const scrollable = wrapper.offsetHeight - window.innerHeight;
+      if (scrollable <= 0) return;
+      const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      const padX = parseInt(getComputedStyle(document.documentElement).getPropertyValue("--pad-x")) || 64;
+      const maxX = Math.max(0, track.scrollWidth - window.innerWidth + padX * 2);
+      track.style.transform = `translate3d(${(-progress * maxX).toFixed(2)}px, 0, 0)`;
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${progress})`;
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
   return (
-    <section className="section-pad" data-screen-label="05 Benefícios">
-      <div className="container">
-        <div className="benefits-header" ref={headRef}>
+    <section ref={wrapperRef} className="benefits-carousel theme-light" data-screen-label="05 Benefícios">
+      <div className="benefits-stage">
+        <div className="container benefits-stage-header" ref={headRef}>
           <span className="kicker stagger reveal">O que você leva</span>
           <h2 className="section-title stagger reveal">
             Você termina o<br/>Ponto Zero <em>sabendo.</em>
@@ -91,20 +162,43 @@ function Benefits() {
           </p>
         </div>
 
-        <div className="benefits-grid" ref={gridRef}>
-          {benefits.map((b) => (
-            <article className="benefit stagger-item reveal" key={b.n}>
-              <div className="benefit-num">{b.n} / 06</div>
-              <h3 className="benefit-title">{b.title}</h3>
-              <p className="benefit-text">{b.text}</p>
+        <div className="benefits-track-wrap">
+          <div className="benefits-track" ref={trackRef}>
+            {benefitsWithIcons.map((b, i) => (
+              <article className="benefit-slide" key={i}>
+                <div className="benefit-slide-top">
+                  <div className="benefit-slide-icon">{b.icon}</div>
+                  <span className="benefit-slide-ix">{String(i+1).padStart(2,"0")} / 06</span>
+                </div>
+                <h3 className="benefit-slide-title">{b.title}</h3>
+                <p className="benefit-slide-text">{b.text}</p>
+              </article>
+            ))}
+
+            <article className="benefit-slide benefit-slide-cta">
+              <div className="benefit-slide-top">
+                <div className="cta-icon">
+                  <svg viewBox="0 0 24 24" fill="none" width="22" height="22">
+                    <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg>
+                </div>
+                <span className="benefit-slide-ix" style={{color: "rgba(241,241,241,0.5)"}}>FIM / 06</span>
+              </div>
+              <h3>
+                Pronto pra parar de <em>depender de indicação?</em>
+              </h3>
+              <a href="#oferta" data-checkout className="btn btn-primary">
+                Quero meu diagnóstico <Arrow />
+              </a>
             </article>
-          ))}
+          </div>
         </div>
 
-        <div className="reveal" ref={useReveal()} style={{marginTop: 56, display: "flex", justifyContent: "center"}}>
-          <a href="#oferta" data-checkout className="btn btn-primary btn-large">
-            Quero meu diagnóstico <Arrow />
-          </a>
+        <div className="container benefits-stage-foot">
+          <div className="benefits-progress">
+            <div className="benefits-progress-bar" ref={progressRef} />
+          </div>
+          <span className="benefits-foot-label">Role para avançar</span>
         </div>
       </div>
     </section>
@@ -256,13 +350,20 @@ function Proof() {
 }
 
 // ---------- NICOLLAS GALLERY (scroll-driven horizontal) ----------
+const R = (typeof window !== "undefined" && window.__resources) || {};
 const nicollasImages = [
-  { src: "assets/nicollas-01.jpg", label: "Bolachas · sistema visual", w: 1440, h: 823 },
-  { src: "assets/nicollas-03.jpg", label: "Avental bordado", w: 480, h: 810 },
-  { src: "assets/nicollas-02.jpg", label: "Dolma de chef", w: 480, h: 810 },
-  { src: "assets/nicollas-04.jpg", label: "Avental · aplicação", w: 480, h: 810 },
-  { src: "assets/nicollas-05.jpg", label: "Cartão de visita", w: 1440, h: 823 },
-  { src: "assets/nicollas-06.jpg", label: "Proposta comercial", w: 1440, h: 823 },
+  { src: R.nicollas07 || "assets/nicollas-07.jpg", label: "Lifestyle · mesa montada", w: 480, h: 810 },
+  { src: R.nicollas10 || "assets/nicollas-10.jpg", label: "Cardápio · sistema visual", w: 480, h: 810 },
+  { src: R.nicollas08 || "assets/nicollas-08.jpg", label: "Lifestyle · jantar autoral", w: 480, h: 810 },
+  { src: R.nicollas01 || "assets/nicollas-01.jpg", label: "Bolachas · brindes", w: 1440, h: 823 },
+  { src: R.nicollas11 || "assets/nicollas-11.jpg", label: "Cardápio · acabamento", w: 480, h: 810 },
+  { src: R.nicollas12 || "assets/nicollas-12.jpg", label: "Cardápio · proposta de marca", w: 480, h: 810 },
+  { src: R.nicollas09 || "assets/nicollas-09.jpg", label: "Lifestyle · ambiente", w: 480, h: 810 },
+  { src: R.nicollas05 || "assets/nicollas-05.jpg", label: "Cartão de visita", w: 1440, h: 823 },
+  { src: R.nicollas02 || "assets/nicollas-02.jpg", label: "Dolma de chef", w: 480, h: 810 },
+  { src: R.nicollas03 || "assets/nicollas-03.jpg", label: "Avental bordado", w: 480, h: 810 },
+  { src: R.nicollas04 || "assets/nicollas-04.jpg", label: "Avental · aplicação", w: 480, h: 810 },
+  { src: R.nicollas06 || "assets/nicollas-06.jpg", label: "Proposta comercial", w: 1440, h: 823 },
 ];
 
 function NicollasGallery() {
